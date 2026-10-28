@@ -104,6 +104,17 @@ class Session:
             self.items[idx].keep = data["keep"]
             return {"item": self._json(idx)}
 
+    def set_keep_many(self, data: dict) -> dict:
+        """Group decision: the rows shown by the filter or ticked on the page, in one request."""
+        ids = data.get("ids")
+        if not isinstance(data.get("keep"), bool) or not isinstance(ids, list) or not ids:
+            raise BadRequest("ids")
+        with self.lock:
+            idxs = [self._index({"id": i}) for i in ids]
+            for idx in idxs:
+                self.items[idx].keep = data["keep"]
+            return {"items": [self._json(idx) for idx in sorted(set(idxs))]}
+
     def to_brand(self, data: dict) -> dict:
         """Add the value to the project keep list; the row becomes "оставить"."""
         with self.lock:
@@ -203,6 +214,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self._error(HTTPStatus.FORBIDDEN)
         actions = {
             "/api/keep": self.app.session.set_keep,
+            "/api/keep-many": self.app.session.set_keep_many,
             "/api/brand": self.app.session.to_brand,
             "/api/add": self.app.session.add,
         }

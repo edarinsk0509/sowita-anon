@@ -101,6 +101,13 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
 .status { color: var(--hide); min-height: 1em; }
 .finished { max-width: 640px; margin: 80px auto; padding: 0 20px; }
 .finished h1 { font-size: 22px; margin-bottom: 10px; }
+.group { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: 14px; }
+.group label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: var(--muted); }
+.group .sel { color: var(--muted); font-variant-numeric: tabular-nums; }
+.group button.g-hide { color: var(--hide); }
+.group button.g-keep { color: var(--keep); }
+.row .pick { margin: 4px 0 0; flex-shrink: 0; width: 16px; height: 16px; cursor: pointer; }
+.row.picked { background: color-mix(in srgb, var(--mark) 25%, var(--panel)); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -114,6 +121,15 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     <button class="primary" id="done"></button>
   </div>
   <div class="bar"><span class="hint" id="hint"></span><span class="status" id="status"></span></div>
+  <div class="bar group">
+    <label><input type="checkbox" id="lower"> <span id="lower-label"></span></label>
+    <label><input type="checkbox" id="by-count"> <span id="by-count-label"></span></label>
+    <span class="spacer"></span>
+    <span class="sel" id="sel"></span>
+    <button type="button" class="g-hide" id="g-hide"></button>
+    <button type="button" class="g-keep" id="g-keep"></button>
+    <button type="button" id="g-clear" hidden></button>
+  </div>
 </header>
 <main id="main">
   <form class="add" id="add">
@@ -150,7 +166,16 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       noMatch: "Ничего не подходит под фильтр.",
       failed: "Не удалось сохранить: сервер не отвечает. Терминал с anon review еще открыт?",
       savedTitle: "Сохранено",
-      saved: "Решения записаны в {review}: скрыть {hide}, оставить {keep}, всего {total}. Вкладку можно закрыть, дальше в терминале: anon apply."
+      saved: "Решения записаны в {review}: скрыть {hide}, оставить {keep}, всего {total}. Вкладку можно закрыть, дальше в терминале: anon apply.",
+      lower: "только со строчной буквы",
+      lowerTitle: "Слова со строчной буквы почти никогда не имя и не название: обычно это ложные находки",
+      byCount: "частые сверху",
+      gHideShown: "Скрыть показанные ({n})", gKeepShown: "Оставить показанные ({n})",
+      gHidePicked: "Скрыть отмеченные ({n})", gKeepPicked: "Оставить отмеченные ({n})",
+      gClear: "Снять отметки",
+      picked: "отмечено {n}",
+      confirm: "{action}: {n} значений. Продолжить?",
+      pickTitle: "Отметить; Shift+щелчок отмечает диапазон"
     },
     en: {
       title: "Review findings",
@@ -171,12 +196,23 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       noMatch: "Nothing matches the filter.",
       failed: "Could not save: the server does not answer. Is the terminal with anon review still open?",
       savedTitle: "Saved",
-      saved: "Decisions written to {review}: hide {hide}, keep {keep}, total {total}. You can close this tab, next in the terminal: anon apply."
+      saved: "Decisions written to {review}: hide {hide}, keep {keep}, total {total}. You can close this tab, next in the terminal: anon apply.",
+      lower: "lowercase only",
+      lowerTitle: "A lowercase word is almost never a name: usually a false hit",
+      byCount: "most frequent first",
+      gHideShown: "Hide shown ({n})", gKeepShown: "Keep shown ({n})",
+      gHidePicked: "Hide ticked ({n})", gKeepPicked: "Keep ticked ({n})",
+      gClear: "Clear ticks",
+      picked: "{n} ticked",
+      confirm: "{action}: {n} values. Continue?",
+      pickTitle: "Tick; Shift+click ticks a range"
     }
   };
   var GROUPS = ["PERSON", "ORG", "LOCATION", "OTHER"];
   var token = new URLSearchParams(location.search).get("t") || "";
   var S = STR.ru, state = null, rows = {}, cur = null;
+  // Ticked rows survive re-render and filtering; lastPick anchors a Shift+click range.
+  var picked = {}, lastPick = null;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -244,6 +280,13 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
   function buildRow(item) {
     var row = el("div", "row");
     row.dataset.id = item.id;
+    var pick = el("input", "pick");
+    pick.type = "checkbox";
+    pick.title = S.pickTitle;
+    pick.checked = !!picked[item.id];
+    row.classList.toggle("picked", pick.checked);
+    pick.addEventListener("click", function (e) { e.stopPropagation(); onPick(row, pick.checked, e.shiftKey); });
+    row.appendChild(pick);
     var body = el("div", "body"), line = el("div");
     line.appendChild(el("span", "text", item.text));
     var meta = [];
@@ -276,7 +319,8 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     row.appendChild(actions);
 
     row.addEventListener("click", function () { setCur(row); });
-    row._parts = { hide: bHide, keep: bKeep, brand: brand, tag: tag };
+    row._parts = { hide: bHide, keep: bKeep, brand: brand, tag: tag, pick: pick };
+    row._lower = isLower(item.text);
     row._hay = [item.text].concat(item.variants, item.files, [item.context]).join(" ").toLowerCase();
     rows[item.id] = row;
     paint(item);
@@ -320,6 +364,9 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     GROUPS.forEach(function (g) {
       var list = items.filter(function (i) { return group(i.kind) === g; });
       if (!list.length) return;
+      if ($("by-count").checked) {
+        list = list.slice().sort(function (a, b) { return (b.count || 0) - (a.count || 0) || a.id - b.id; });
+      }
       var h = el("h2", null, S.groups[g] + " ");
       h.appendChild(el("span", "n", String(list.length)));
       var wrap = el("div", "rows");
@@ -347,10 +394,16 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     if (cur != null && rows[cur]) setCur(rows[cur], true);
   }
 
+  // First letter is lowercase: "по", "меры". Names and company names start with a capital or a digit.
+  function isLower(text) {
+    var m = /[A-Za-zА-Яа-яЁё]/.exec(text || "");
+    return !!m && m[0] !== m[0].toUpperCase();
+  }
+
   function applyFilter() {
-    var q = $("filter").value.trim().toLowerCase();
+    var q = $("filter").value.trim().toLowerCase(), lower = $("lower").checked;
     Object.keys(rows).forEach(function (id) {
-      rows[id].hidden = !!q && rows[id]._hay.indexOf(q) < 0;
+      rows[id].hidden = (!!q && rows[id]._hay.indexOf(q) < 0) || (lower && !rows[id]._lower);
     });
     document.querySelectorAll("section").forEach(function (sec) {
       sec.hidden = !sec.querySelector(".row:not([hidden])");
@@ -360,6 +413,76 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     if (q && !box.querySelector(".row:not([hidden])") && box.querySelector(".row")) {
       box.appendChild(el("div", "empty filter", S.noMatch));
     }
+    groupBar();
+  }
+
+  // Rows a group action applies to: the ticked ones if any, otherwise everything the filter shows
+  // (the collapsed "already decided" list counts only while it is open).
+  function pickedIds() {
+    return Object.keys(picked).map(Number);
+  }
+  function shownIds() {
+    var open = $("decided").open;
+    return Object.keys(rows).filter(function (id) {
+      return !rows[id].hidden && (open || !state.items[id].decided);
+    }).map(Number);
+  }
+  function targetIds() {
+    var p = pickedIds();
+    return p.length ? p : shownIds();
+  }
+
+  function groupBar() {
+    var p = pickedIds().length, n = p || shownIds().length;
+    $("g-hide").textContent = fmt(p ? S.gHidePicked : S.gHideShown, { n: n });
+    $("g-keep").textContent = fmt(p ? S.gKeepPicked : S.gKeepShown, { n: n });
+    $("g-hide").disabled = $("g-keep").disabled = !n;
+    $("g-clear").hidden = !p;
+    $("sel").textContent = p ? fmt(S.picked, { n: p }) : "";
+  }
+
+  function onPick(row, on, range) {
+    var ids = [Number(row.dataset.id)];
+    if (range && lastPick != null && rows[lastPick]) {
+      var list = visibleRows(), a = list.indexOf(rows[lastPick]), b = list.indexOf(row);
+      if (a >= 0 && b >= 0) {
+        ids = list.slice(Math.min(a, b), Math.max(a, b) + 1).map(function (r) { return Number(r.dataset.id); });
+      }
+    }
+    ids.forEach(function (id) {
+      if (on) picked[id] = true; else delete picked[id];
+      rows[id]._parts.pick.checked = on;
+      rows[id].classList.toggle("picked", on);
+    });
+    lastPick = Number(row.dataset.id);
+    groupBar();
+  }
+
+  function clearPicks() {
+    pickedIds().forEach(function (id) {
+      if (rows[id]) { rows[id]._parts.pick.checked = false; rows[id].classList.remove("picked"); }
+    });
+    picked = {};
+    lastPick = null;
+    groupBar();
+  }
+
+  function groupSet(keep) {
+    var ids = targetIds().filter(function (id) { return state.items[id].keep !== keep; });
+    if (!ids.length) { clearPicks(); return; }
+    var action = keep ? S.hide : S.keep;
+    if (ids.length > 20 && !window.confirm(fmt(S.confirm, { action: action, n: ids.length }))) return;
+    var before = {};
+    ids.forEach(function (id) { before[id] = state.items[id].keep; state.items[id].keep = keep; paint(state.items[id]); });
+    counters();
+    api("POST", "/api/keep-many", { ids: ids, keep: keep }).then(function (r) {
+      r.items.forEach(function (item) { state.items[item.id] = item; paint(item); });
+      counters();
+      clearPicks();
+    }, function () {
+      ids.forEach(function (id) { state.items[id].keep = before[id]; paint(state.items[id]); });
+      counters();
+    });
   }
 
   function visibleRows() {
@@ -449,6 +572,10 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     $("hint").innerHTML = S.hint;
     $("add-text").placeholder = S.addPlaceholder;
     $("add-btn").textContent = S.add;
+    $("lower-label").textContent = S.lower;
+    $("lower").parentNode.title = S.lowerTitle;
+    $("by-count-label").textContent = S.byCount;
+    $("g-clear").textContent = S.gClear;
     var sel = $("add-kind");
     data.add_kinds.forEach(function (k) {
       var o = el("option", null, S.kinds[k] || k);
@@ -459,6 +586,12 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
   }
 
   $("filter").addEventListener("input", applyFilter);
+  $("lower").addEventListener("change", applyFilter);
+  $("by-count").addEventListener("change", render);
+  $("decided").addEventListener("toggle", groupBar);
+  $("g-hide").addEventListener("click", function () { groupSet(true); });
+  $("g-keep").addEventListener("click", function () { groupSet(false); });
+  $("g-clear").addEventListener("click", clearPicks);
   $("done").addEventListener("click", finish);
   $("add").addEventListener("submit", function (e) {
     e.preventDefault();
