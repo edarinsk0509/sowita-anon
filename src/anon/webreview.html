@@ -396,7 +396,7 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
 
   // First letter is lowercase: "по", "меры". Names and company names start with a capital or a digit.
   function isLower(text) {
-    var m = /[A-Za-zА-Яа-яЁё]/.exec(text || "");
+    var m = /[A-Za-zА-Яа-я\u0401\u0451]/.exec(text || "");
     return !!m && m[0] !== m[0].toUpperCase();
   }
 
