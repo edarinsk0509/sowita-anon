@@ -370,10 +370,13 @@ def _table_text(path: Path) -> str:
     from openpyxl import load_workbook
 
     wb = load_workbook(path, read_only=True)
-    lines = []
-    for ws in wb.worksheets:
-        for row in ws.iter_rows(values_only=True):
-            lines.append("\t".join("" if v is None else str(v) for v in row))
+    try:
+        lines = []
+        for ws in wb.worksheets:
+            for row in ws.iter_rows(values_only=True):
+                lines.append("\t".join("" if v is None else str(v) for v in row))
+    finally:
+        wb.close()  # read_only keeps the file open; on Windows the tmp copy then cannot be removed or renamed
     return "\n".join(lines)
 
 
