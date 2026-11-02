@@ -96,6 +96,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ru": "Тип: 1 — имя, 2 — организация, 3 — место, 4 — другое [1]: ",
         "en": "Kind: 1 person, 2 organisation, 3 place, 4 other [1]: ",
     },
+    "apply_words": {
+        "ru": "Обычные слова оставлены в тексте, не скрываем: {n}.",
+        "en": "Ordinary words left in the text, not hidden: {n}.",
+    },
     "review_done": {
         "ru": "Скрываем {keep}, пропускаем {skip}, добавлено вручную {added}.",
         "en": "Hiding {keep}, skipping {skip}, added by hand {added}.",

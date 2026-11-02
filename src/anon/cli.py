@@ -14,6 +14,7 @@ from .agent import quiet
 from .i18n import t
 from .model import Kind
 from .review import (
+    drop_ordinary_words,
     REVIEW_FILE,
     Collector,
     Item,
@@ -405,6 +406,9 @@ def cmd_apply(args: argparse.Namespace) -> None:
     files = [Path(p) for p in json.loads(state.read_text(encoding="utf-8"))["files"]]
     vault, password = _load_vault(project, confirm_new=True)
     items = read_csv(review)
+    words = drop_ordinary_words(items)
+    if words:
+        print(t("apply_words", n=words))
     apply_decisions(items, vault)
     # Every surface the human kept must disappear from every output file, even where a
     # detector misses it. For this run they are replaced literally like hand-added values;

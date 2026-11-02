@@ -187,6 +187,52 @@ def interactive(items: list[Item], ask=input, say=print) -> list[Item]:
     return items
 
 
+def ordinary_word(item: Item) -> bool:
+    """A finding that is an ordinary dictionary word, not a name: left in the text without asking.
+
+    apply hides every kept surface literally and case-insensitively, so one false hit
+    like "по" turns into a label on every "по" and "По" of every file. Safe cases only:
+    a lowercase single word ("по", "меры"), or a "person" that has no name reading
+    ("Цели"). A capitalised single word found as an organisation or a place is left
+    to the human: a company may be called by a plain word ("Магнит").
+    Values added by hand are never touched.
+    """
+    if "user" in item.sources or item.kind not in (Kind.PERSON, Kind.ORG, Kind.LOCATION):
+        return False
+    from .detect.ner import _plain_word
+
+    surfaces = item.variants | {item.text}
+    if any(len(s.split()) != 1 for s in surfaces):
+        return False
+    first = next((c for c in item.text if c.isalpha()), "")
+    if all(_function_word(s) for s in surfaces):
+        return True  # "по", "По", "и": the dictionary also reads them as abbreviations, so _plain_word says no
+    if not all(_plain_word(s) for s in surfaces):
+        return False
+    return first.islower() or item.kind == Kind.PERSON
+
+
+_FUNCTION_POS = {"PREP", "CONJ", "PRCL", "INTJ", "NPRO"}
+
+
+def _function_word(word: str) -> bool:
+    """A preposition, conjunction, particle, interjection or pronoun by any dictionary reading."""
+    from .detect.ner import morph_vocab
+
+    return any(p.tag.POS in _FUNCTION_POS for p in morph_vocab().parse(word.lower()))
+
+
+def drop_ordinary_words(items: list[Item]) -> int:
+    """Turn ordinary-word findings to "leave in the text". Returns how many changed."""
+    n = 0
+    for item in items:
+        if item.keep and ordinary_word(item):
+            item.keep = False
+            item.sources.add("word")
+            n += 1
+    return n
+
+
 def apply_decisions(items: list[Item], vault: Vault) -> tuple[int, int, int]:
     """Store decisions in the vault. Returns (kept, skipped, added by hand)."""
     kept = skipped = added = 0
