@@ -66,7 +66,7 @@ def read_text(path: str | Path) -> str:
 
 def write_text(path: str | Path, s: str) -> Path:
     path = Path(path)
-    path.write_text(s, encoding="utf-8")
+    path.write_text(s, encoding="utf-8", newline="")
     return path
 
 
