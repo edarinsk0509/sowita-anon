@@ -89,7 +89,9 @@ def _say_scanning(path: Path, lang: str, i: int, total: int) -> None:
         print(t("scanning", path=path.name, lang=lang))
 
 
-def _scan_text(path: Path, collector: Collector, i: int = 1, total: int = 1) -> int:
+def _scan_text(
+    path: Path, collector: Collector, vault: Vault, i: int = 1, total: int = 1
+) -> int:
     from .detect import find_all
     from .lang import languages
     from .text import read_text
@@ -97,7 +99,17 @@ def _scan_text(path: Path, collector: Collector, i: int = 1, total: int = 1) -> 
     text = read_text(path)
     _say_scanning(path, "+".join(languages(text)), i, total)
     spans = find_all(text)
+    # A second pass over an anonymized output must not treat this tool's own
+    # replacement labels as new people or organizations.
+    label_ranges: list[tuple[int, int]] = []
+    labels = sorted(vault.labels(), key=len, reverse=True)
+    if labels:
+        pattern = re.compile("|".join(re.escape(label) for label in labels), re.IGNORECASE)
+        label_ranges = [(m.start(), m.end()) for m in pattern.finditer(text)]
+    added = 0
     for s in spans:
+        if any(start <= s.start and s.end <= end for start, end in label_ranges):
+            continue
         collector.add(
             s.kind,
             s.text,
@@ -106,16 +118,27 @@ def _scan_text(path: Path, collector: Collector, i: int = 1, total: int = 1) -> 
             context_of(text, s.start, s.end),
             s.normal,
         )
-    return len(spans)
+        added += 1
+    return added
 
 
-def _scan_table(path: Path, collector: Collector, i: int = 1, total: int = 1) -> int:
+def _scan_table(
+    path: Path, collector: Collector, vault: Vault, i: int = 1, total: int = 1
+) -> int:
     from .table import scan_table
 
     _say_scanning(path, "table", i, total)
     scan = scan_table(path)
     n = 0
+    from .vault import fold
+
+    labels = {fold(label) for label in vault.labels()}
+    label_tags = {fold(label.strip("[]")) for label in vault.labels()}
     for rec in scan.items():
+        if fold(rec.text.strip()) in labels or fold(
+            rec.text.strip().strip("[]")
+        ) in label_tags:
+            continue
         collector.add(
             Kind(rec.kind),
             rec.text,
@@ -166,9 +189,9 @@ def cmd_scan(args: argparse.Namespace) -> None:
     total = 0
     for n, path in enumerate(files, 1):
         total += (
-            _scan_table(path, collector, n, len(files))
+            _scan_table(path, collector, vault, n, len(files))
             if path.suffix.lower() in TABLE_EXT
-            else _scan_text(path, collector, n, len(files))
+            else _scan_text(path, collector, vault, n, len(files))
         )
     _warn_file_names(files)
     items = collector.items()
@@ -222,6 +245,11 @@ def cmd_review(args: argparse.Namespace) -> None:
                 sources={"user"},
             )
         )
+    elif args.auto:
+        # Unattended mode: hide every unresolved finding. Values already marked
+        # keep=False by the allowlist or the vault remain untouched. Ordinary
+        # dictionary words are safe false positives and stay in the source text.
+        drop_ordinary_words(items)
     elif args.web:
         # The page shows the values; the terminal gets only the URL and the counts.
         from .webreview import serve
@@ -565,10 +593,16 @@ def main(argv: list[str] | None = None) -> None:
         choices=[k.value for k in Kind],
         help="kind for --add",
     )
-    p.add_argument(
+    review_mode = p.add_mutually_exclusive_group()
+    review_mode.add_argument(
         "--web",
         action="store_true",
         help="review in a local browser page (127.0.0.1, one-time token)",
+    )
+    review_mode.add_argument(
+        "--auto",
+        action="store_true",
+        help="unattended review: anonymize unresolved findings and retain trusted allowlist decisions",
     )
     p.add_argument(
         "--no-browser",

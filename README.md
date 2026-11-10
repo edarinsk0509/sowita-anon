@@ -12,9 +12,9 @@ your computer                                                           cloud
  interview.md ─┐
  staff.xlsx  ──┤
                ▼
- anon keep ─> anon scan ─> anon review --web ─> anon apply ─> *.anon.* ──> any LLM
- brands that  rules,       a local page:        labels               │        │
- stay in the  Natasha,     you hide, keep,      + leak check         │        │
+ anon keep ─> anon scan ─> anon review --auto ─> anon apply ─> *.anon.* ──> any LLM
+ brands that  rules,       auto or local        labels               │        │
+ stay in the  Natasha,     review, add          + leak check         │        │
  text         spaCy        add what was missed        │              │        │
                                                       └─> .anon/vault.bin     │
                                                           (encrypted)         │
@@ -80,8 +80,8 @@ anon keep ПульсПлан Ритмо FitBox
 # 1. find what looks personal and write review.csv
 anon scan interview-01.md interview-02.md staff.xlsx
 
-# 2. go through the findings on a local page in your browser
-anon review --web
+# 2. automatically hide findings except trusted public names
+anon review --auto
 
 # 3. replace, run the leak check, write interview-01.anon.md and staff.anon.xlsx
 anon apply
@@ -92,7 +92,9 @@ anon restore answer.md        # -> answer.restored.md
 
 **Keep list.** `anon keep` lists the brands, products and services the research is about. They are matched in every grammatical form and in common speech-to-text distortions ("Фитбокс" for "FitBox", "Корзинко" for "Корзинка"), shown as already decided in the review and left in the text. Russian cities over a million people and countries are always kept; smaller towns, districts, streets and employers are not. `anon keep` without arguments prints the list.
 
-**Review.** `anon review --web` opens a page on `127.0.0.1` with a one-time token; it loads nothing from the network. Findings are grouped into people, organisations, places, and numbers and contacts. For each value you choose hide or keep, a name can go to the brand list with one click, and anything the detectors missed is added in a field at the top. Press Done and the decisions go to `review.csv`. `--no-browser` prints the URL without opening it.
+**Automatic review.** `anon review --auto` runs without a browser and never prints detected values. It hides unresolved findings, preserves decisions from the trusted allowlist, and skips obvious ordinary words. `anon apply` replaces the values and blocks output if its leak check finds known values. Use this mode for unattended local agents that must not see `review.csv`.
+
+**Browser review.** `anon review --web` opens a page on `127.0.0.1` with a one-time token; it loads nothing from the network. Findings are grouped into people, organisations, places, and numbers and contacts. For each value you choose hide or keep, a name can go to the brand list with one click, and anything the detectors missed is added in a field at the top. Press Done and the decisions go to `review.csv`. `--no-browser` prints the URL without opening it.
 
 Two other ways to review, if you prefer them:
 

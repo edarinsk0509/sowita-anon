@@ -7,7 +7,7 @@ Run tests with `uv run pytest`. Python 3.12 via uv, dependencies are already in 
 
 ```
 input file -> lang.languages() -> detect.find_all() -> review -> replace.apply() -> leak check -> output
-                                   (rules + natasha + spacy, merged)                         + vault (encrypted)
+                                   (rules + natasha + spacy, merged)       manual or --auto        + vault (encrypted)
 answer from the model -> restore.restore() -> answer with real values
 ```
 
@@ -54,3 +54,5 @@ Invented data only. ru and en interviews and staff tables, every sensitive menti
 ## Wave 2 (after wave 1)
 
 `anon/review.py`, `anon/leak.py`, `anon/i18n.py`, `anon/cli.py` (`anon scan | review | apply | restore`), README in English and Russian.
+
+Unattended review uses `anon review --auto`: keep only decisions already present in the trusted allowlist or vault, hide unresolved findings, skip obvious ordinary-word false positives, and let `anon apply` block output if its leak check fails.

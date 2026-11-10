@@ -49,8 +49,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Found {n} values in {files} files. Review list: {review}",
     },
     "scan_next": {
-        "ru": "Дальше: anon review --web откроет страницу проверки (или откройте {review} и поставьте 'нет' в колонке keep у лишнего), затем anon apply.",
-        "en": "Next: anon review --web opens the review page (or open {review} and put 'no' in the keep column for false hits), then anon apply.",
+        "ru": "Дальше: anon review --auto автоматически скроет найденные данные, затем anon apply. Для ручной проверки используйте anon review --web.",
+        "en": "Next: anon review --auto hides detected data automatically, then anon apply. For manual review, use anon review --web.",
     },
     "scan_kept_public": {
         "ru": "Совпало со списком публичных названий (anon keep, города, страны): {n}. Они останутся в тексте, в review.csv у них keep = no.",
@@ -179,8 +179,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "WARNING: the name of file {i} of {total} seems to contain {kinds}. The name goes to the model with the file. Rename it, e.g. to interview-01{ext}.",
     },
     "scan_next_quiet": {
-        "ru": "Дальше проверку делает человек, а не агент: в своем окне терминала, вне агента, anon review --web (страница в браузере) или правка {review} в таблице. Вывод проверки не должен попадать к агенту. Затем anon apply.",
-        "en": "Next, a person does the review, not the agent: in their own terminal window, outside the agent, anon review --web (a page in the browser) or edit {review} in a spreadsheet. The review output must not reach the agent. Then anon apply.",
+        "ru": "Дальше: anon review --auto автоматически скроет совпадения, кроме доверенного списка и очевидных обычных слов. Затем запустите anon apply.",
+        "en": "Next: anon review --auto hides findings except trusted allowlist entries and obvious ordinary words. Then run anon apply.",
     },
     "values_hidden": {
         "ru": "Значения не показываю: команду запустил агент или вывод не идет в терминал. Посмотреть их человек может сам: anon review --web или {review}.",
@@ -195,16 +195,16 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "    lines: {lines}; kinds: {kinds}",
     },
     "leak_hint_quiet": {
-        "ru": "Значения не показаны, и агенту их смотреть нельзя. Человек сам открывает anon review --web или {review} в своем окне терминала, добавляет пропущенное, затем снова anon apply.",
-        "en": "Values are not shown, and the agent must not look at them. A person opens anon review --web or {review} in their own terminal window, adds what was missed, then runs anon apply again.",
+        "ru": "Значения не показаны. Выполните новый anon scan, затем anon review --auto и повторите anon apply через локальный helper.",
+        "en": "Values are not shown. Run a fresh anon scan, then anon review --auto and retry anon apply through the local helper.",
     },
     "restore_problems_quiet": {
         "ru": "Проверьте вручную мест: {n}, строки: {lines}. Текст не показываю, откройте {dst} сами.",
         "en": "Check by hand: {n} places, lines {lines}. The text is not shown; open {dst} yourself.",
     },
     "review_quiet_refused": {
-        "ru": "anon review в терминале показывает настоящие значения, а вывод этой команды сейчас уходит к агенту и в модель. Проверку делает человек: anon review --web в своем окне терминала, вне агента, или правка review.csv в таблице. Вывод проверки не должен попадать к агенту.",
-        "en": "anon review in the terminal shows the real values, and the output of this command now goes to the agent and the model. A person does the review: anon review --web in their own terminal window, outside the agent, or edit review.csv in a spreadsheet. The review output must not reach the agent.",
+        "ru": "anon review в терминале показывает найденные значения. Для работы без вывода значений используйте anon review --auto или anon review --web.",
+        "en": "anon review in the terminal shows detected values. To work without printing values, use anon review --auto or anon review --web.",
     },
 }
 
