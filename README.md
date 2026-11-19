@@ -1,8 +1,8 @@
-# Interview anonymizer
+# SOWITA Anon
 
 [Русская версия](README.ru.md)
 
-An open tool from [AI Lab](https://ai-lab-agents.com), a lab on using AI agents in business. We built it for our own research and wrote it up as a case: how the first version met real interviews and what had to change is told in "How it was made".
+SOWITA Anon is maintained by SOWITA for local anonymization of interviews and tables. It is based on [Interview anonymizer](https://github.com/vasilievyakov/interview-anonymizer) by vasilievyakov. The original MIT license and copyright notice remain in [LICENSE](LICENSE). The history of the original project is described below.
 
 `anon` hides personal data in interview transcripts and tables before you send them to a cloud LLM, then puts the real values back into the model's answer. Everything that touches the original data runs on your machine, without network access.
 
@@ -53,19 +53,19 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 Then:
 
 ```sh
-uv tool install https://github.com/vasilievyakov/interview-anonymizer/archive/refs/heads/main.zip
+uv tool install https://github.com/edarinsk0509/sowita-anon/archive/refs/heads/main.zip
 anon --version
 ```
 
 If the shell says `anon: command not found`, run `uv tool update-shell` and open a new terminal.
 
-The link points to a zip archive, so neither git nor a system Python is needed: on a clean Mac both are stubs that ask to install the developer tools. `uv tool install git+https://github.com/vasilievyakov/interview-anonymizer` also works where git is installed.
+The link points to a zip archive, so neither git nor a system Python is needed: on a clean Mac both are stubs that ask to install the developer tools. `uv tool install git+https://github.com/edarinsk0509/sowita-anon` also works where git is installed.
 
 - uv picks a suitable Python (3.11 to 3.14) and installs the language models with the tool.
 - About 300 MB on disk and 0.8 GB of memory while it runs.
 - The first run takes 10 to 25 seconds while the models load from disk; after that, about a second per command.
 - After installation it works offline.
-- Upgrade: `uv tool install --reinstall https://github.com/vasilievyakov/interview-anonymizer/archive/refs/heads/main.zip`. Remove: `uv tool uninstall interview-anonymizer`.
+- Upgrade: `uv tool install --reinstall https://github.com/edarinsk0509/sowita-anon/archive/refs/heads/main.zip`. Remove: `uv tool uninstall sowita-anon`.
 - Installed it before the rename? Find the old package in `uv tool list` and remove it with `uv tool uninstall <name>`.
 - Windows on ARM is not supported: spaCy publishes no wheels for it.
 
@@ -119,7 +119,7 @@ The whole cycle on invented data from this repository. Run the commands in a pla
 
 ```sh
 mkdir ~/anon-practice && cd ~/anon-practice
-R=https://raw.githubusercontent.com/vasilievyakov/interview-anonymizer/main/tests/fixtures
+R=https://raw.githubusercontent.com/edarinsk0509/sowita-anon/main/tests/fixtures
 curl -LO $R/live/corpus/03_pulsplan_en.md
 curl -LO $R/live/corpus/01_pulsplan_oleg.md
 curl -LO $R/en/staff.xlsx
@@ -200,7 +200,7 @@ anon install-skill
 
 Paste the printed snippet into `~/anon-practice/.claude/settings.json` and start Claude Code in that folder. Ask it to read `03_pulsplan_en.md`: the hook blocks it. Ask it to analyze the interviews: the agent follows the skill and hands the review to you.
 
-Clean up: `uv tool uninstall interview-anonymizer` and the `~/anon-practice` folder.
+Clean up: `uv tool uninstall sowita-anon` and the `~/anon-practice` folder.
 
 ## With Claude Code or Codex
 
@@ -251,7 +251,7 @@ On top of them sit filters for transcript noise: speaker tags and timestamps, fi
 - **The vault is encrypted.** `.anon/vault.bin` maps labels back to real values. It is encrypted with your password (scrypt and Fernet); without the password it is opaque bytes. Do not share it and do not commit it (it is in `.gitignore`).
 - **Restore shows what it is unsure of.** If the model bent a label or invented a new one, restore replaces what it can and lists every such place.
 
-## How it was made
+## History of the original project
 
 The first version was built against a clean synthetic set: invented interviews and staff tables in Russian and English, every personal value marked by hand (`tests/fixtures/golden.json`). On the Russian interview it found all 98 marked values.
 
@@ -327,8 +327,8 @@ These numbers come from synthetic text. Real speech is messier, so expect more m
 ## For developers
 
 ```sh
-git clone https://github.com/vasilievyakov/interview-anonymizer
-cd interview-anonymizer
+git clone https://github.com/edarinsk0509/sowita-anon
+cd sowita-anon
 uv sync
 uv run pytest                 # all tests
 uv run pytest -m "not models" # without loading the language models

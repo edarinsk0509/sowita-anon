@@ -1,7 +1,7 @@
 [project]
-name = "interview-anonymizer"
+name = "sowita-anon"
 version = "0.1.0"
-description = "Interview anonymizer: local anonymizer for tables and texts (Russian and English) before sending them to a cloud LLM, with reversible restore."
+description = "SOWITA Anon: local anonymization of interviews and tables in Russian and English, with reversible restore."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11,<3.15"
