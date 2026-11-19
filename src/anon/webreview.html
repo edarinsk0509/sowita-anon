@@ -6,62 +6,63 @@
 <meta name="referrer" content="no-referrer">
 <title>anon review</title>
 <style>
+@font-face { font-family: SowitaInter; src: url("__INTER_CYRILLIC_WOFF2__") format("woff2"); font-weight: 100 900; unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: SowitaInter; src: url("__INTER_LATIN_WOFF2__") format("woff2"); font-weight: 100 900; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF,U+FEFF,U+FFFD; }
+@font-face { font-family: SowitaTektur; src: url("__TEKTUR_CYRILLIC_WOFF2__") format("woff2"); font-weight: 400 900; unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: SowitaTektur; src: url("__TEKTUR_LATIN_WOFF2__") format("woff2"); font-weight: 400 900; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF,U+FEFF,U+FFFD; }
 :root {
-  --bg: #f6f6f3;
+  --bg: #fcfbf9;
   --panel: #ffffff;
-  --ink: #1c1c1a;
-  --muted: #6b6b66;
-  --line: #e2e2dc;
-  --hide: #b3261e;
-  --hide-bg: #fbe9e7;
-  --keep: #2e6b3a;
-  --keep-bg: #e6f2e8;
-  --mark: #ffe58a;
-  --cur: #3a63c4;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161615;
-    --panel: #1f1f1d;
-    --ink: #ecece6;
-    --muted: #9a9a92;
-    --line: #34342f;
-    --hide: #ff8a80;
-    --hide-bg: #3a1f1d;
-    --keep: #8fd19e;
-    --keep-bg: #1d3322;
-    --mark: #6b5a12;
-    --cur: #7fa2ff;
-  }
+  --ink: #201b17;
+  --muted: #6e655e;
+  --line: #ded8d0;
+  --hide: #aa3029;
+  --hide-bg: #fff0ed;
+  --keep: #246443;
+  --keep-bg: #e9f3ed;
+  --mark: #ffdfa6;
+  --cur: #e08402;
+  --orange-dark: #b86a00;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
-  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.55 SowitaInter, Arial, sans-serif;
 }
+::selection { background: #ffdfa6; color: #14110f; }
+:where(button,input,select,summary):focus-visible { outline: 3px solid #8b4d00; outline-offset: 2px; }
 header {
   position: sticky; top: 0; z-index: 2;
-  background: var(--bg); border-bottom: 1px solid var(--line);
-  padding: 12px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 12px 20px 14px;
+  box-shadow: 0 2px 6px rgba(35,27,19,.045);
 }
 .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: 1100px; margin: 0 auto; }
-h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.wordmark { display: block; width: 116px; height: 31px; flex: 0 0 116px; background: url("__SOWITA_LOGO_PNG__") center / contain no-repeat; }
+h1 { font: 600 20px/1.3 SowitaTektur, SowitaInter, Arial, sans-serif; letter-spacing: -.02em; margin: 0; }
 .counters { color: var(--muted); font-variant-numeric: tabular-nums; }
 .counters b { color: var(--ink); font-weight: 600; }
+.progress-line { gap: 14px; padding: 7px 0 9px; color: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+progress { flex: 1; min-width: 180px; height: 8px; border: 0; border-radius: 8px; overflow: hidden; accent-color: var(--cur); background: #eee9e2; }
+progress::-webkit-progress-bar { background: #eee9e2; border-radius: 8px; }
+progress::-webkit-progress-value { background: var(--cur); border-radius: 8px; }
+progress::-moz-progress-bar { background: var(--cur); border-radius: 8px; }
 .spacer { flex: 1; }
 input, select, button { font: inherit; color: inherit; }
 input[type=search], input[type=text], select {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  background: var(--panel); border: 1px solid #bfb5a9; border-radius: 9px; padding: 8px 11px; min-height: 40px;
 }
-input[type=search] { min-width: 260px; flex: 1; max-width: 420px; }
+input[type=search] { min-width: 200px; flex: 1; max-width: 360px; }
+input::placeholder { color: #756b60; opacity: 1; }
 button {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
-  padding: 5px 12px; cursor: pointer;
+  background: var(--panel); border: 1px solid #bfb3a5; border-radius: 9px;
+  padding: 7px 12px; min-height: 38px; cursor: pointer; font-weight: 600;
 }
-button:hover { border-color: var(--muted); }
+button:hover { border-color: #8f7b66; background: #f5f0e9; }
 button:disabled { opacity: .5; cursor: default; }
-button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; padding: 6px 18px; }
+button.primary { background: #e08402; color: #14110f; border-color: var(--orange-dark); padding: 8px 18px; min-height: 40px; }
+button.primary:hover { background: #ff9d19; }
 .hint { color: var(--muted); font-size: 13px; }
 kbd {
   font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -70,16 +71,16 @@ kbd {
 main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 80px; }
 .add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 6px; }
 .add input { flex: 1; min-width: 220px; max-width: 420px; }
-h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 6px; font-weight: 600; }
+h2 { font-size: 15px; color: var(--ink); margin: 24px 0 8px; font-weight: 650; }
 h2 .n { font-weight: 400; }
-.rows { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.rows { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .row {
   display: flex; gap: 16px; align-items: flex-start;
   padding: 9px 14px; border-top: 1px solid var(--line);
   border-left: 3px solid transparent;
 }
 .row:first-child { border-top: 0; }
-.row.cur { border-left-color: var(--cur); background: color-mix(in srgb, var(--cur) 7%, var(--panel)); }
+.row.cur { border-left-color: var(--cur); background: #fff7e9; }
 .row .body { flex: 1; min-width: 0; }
 .row .text { font-weight: 600; }
 .row.is-keep .text { color: var(--muted); }
@@ -88,37 +89,75 @@ h2 .n { font-weight: 400; }
 .row .ctx { color: var(--muted); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
 .row .ctx mark { background: var(--mark); color: var(--ink); border-radius: 2px; padding: 0 1px; }
 .actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 4px 10px; background: transparent; color: var(--muted); }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on-hide { background: var(--hide-bg); color: var(--hide); font-weight: 600; }
 .seg button.on-keep { background: var(--keep-bg); color: var(--keep); font-weight: 600; }
-.brand { font-size: 13px; padding: 4px 9px; color: var(--muted); }
+.brand { font-size: 13px; padding: 4px 9px; color: #8b4d00; }
 details.decided { margin-top: 28px; }
-details.decided > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+details.decided > summary { cursor: pointer; font-weight: 600; padding: 10px 12px; background: #f5f2ed; border: 1px solid var(--line); border-radius: 9px; }
+details.decided[open] > summary { margin-bottom: 10px; }
 details.decided > summary .n { color: var(--muted); font-weight: 400; }
 .empty { color: var(--muted); padding: 14px 0; }
 .status { color: var(--hide); min-height: 1em; }
 .finished { max-width: 640px; margin: 80px auto; padding: 0 20px; }
+.finished .wordmark { margin-bottom: 28px; }
 .finished h1 { font-size: 22px; margin-bottom: 10px; }
 .group { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: 14px; }
 .group label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: var(--muted); }
 .group .sel { color: var(--muted); font-variant-numeric: tabular-nums; }
 .group button.g-hide { color: var(--hide); }
 .group button.g-keep { color: var(--keep); }
+.group button#g-brand { color: #8b4d00; }
 .row .pick { margin: 4px 0 0; flex-shrink: 0; width: 16px; height: 16px; cursor: pointer; }
+.row .pick { accent-color: #b86a00; }
 .row.picked { background: color-mix(in srgb, var(--mark) 25%, var(--panel)); }
+.similar-card { margin: 10px 0 16px; }
+.similar-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; }
+.similar-tools .hint { flex: 1; }
+@media (max-width: 760px) {
+  header { position: static; }
+  .bar { gap: 8px; min-width: 0; }
+  .bar > .spacer { display: none; }
+  .wordmark { width: 92px; flex-basis: 92px; order: 0; }
+  h1 { font-size: 17px; flex: 1 1 calc(100% - 104px); min-width: 0; order: 1; overflow-wrap: anywhere; }
+  #language { order: 2; }
+  #done { order: 3; margin-left: auto; }
+  input[type=search] { max-width: none; min-width: 0; flex: 1 0 100%; order: 4; }
+  .counters { width: 100%; order: 5; }
+  .group button { flex: 1 1 160px; min-width: 0; }
+  .group .sel { flex: 1 0 100%; }
+  main { padding-inline: 16px; }
+  .add input { min-width: 0; max-width: none; flex: 1 0 100%; }
+  .similar-tools { flex-wrap: wrap; }
+  .similar-tools .hint { flex: 1 0 100%; }
+  .similar-tools button { flex: 1 1 130px; }
+  .row { flex-wrap: wrap; gap: 8px; }
+  .row .text { overflow-wrap: anywhere; }
+  .actions { flex: 1 1 calc(100% - 24px); margin-left: 24px; flex-wrap: wrap; }
+  .progress-line { align-items: flex-start; }
+}
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
+    <span class="wordmark" role="img" aria-label="SOWITA"></span>
     <h1 id="title"></h1>
     <span class="counters" id="counters"></span>
     <span class="spacer"></span>
+    <select id="language" aria-label="Язык интерфейса / Interface language">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
     <input type="search" id="filter" autocomplete="off">
     <button class="primary" id="done"></button>
+  </div>
+  <div class="bar progress-line">
+    <span id="progress-label" role="status" aria-live="polite"></span>
+    <progress id="progress" value="0" max="1"></progress>
   </div>
   <div class="bar"><span class="hint" id="hint"></span><span class="status" id="status"></span></div>
   <div class="bar group">
@@ -128,6 +167,7 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     <span class="sel" id="sel"></span>
     <button type="button" class="g-hide" id="g-hide"></button>
     <button type="button" class="g-keep" id="g-keep"></button>
+    <button type="button" id="g-brand" hidden></button>
     <button type="button" id="g-clear" hidden></button>
   </div>
 </header>
@@ -137,6 +177,7 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     <select id="add-kind"></select>
     <button type="submit" id="add-btn"></button>
   </form>
+  <div id="similar"></div>
   <div id="active"></div>
   <details class="decided" id="decided" hidden>
     <summary id="decided-title"></summary>
@@ -155,7 +196,9 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       hint: "<kbd>j</kbd> <kbd>k</kbd> вниз и вверх, <kbd>пробел</kbd> скрыть или оставить, <kbd>/</kbd> фильтр",
       groups: { PERSON: "Люди", ORG: "Организации", LOCATION: "Места", OTHER: "Номера и контакты" },
       kinds: { PERSON: "Имя", ORG: "Организация", LOCATION: "Место", PHONE: "Телефон", EMAIL: "Почта", ID: "Другой номер" },
-      decided: "Уже решено",
+      decided: "Показать отработанные",
+      hideProcessed: "Скрыть отработанные",
+      progress: "Отработано {done} из {total}",
       brand: "в список брендов",
       brandTitle: "Добавить в список публичных названий проекта: останется в тексте во всех файлах",
       addPlaceholder: "Добавить пропущенное: текст как в файле",
@@ -173,9 +216,12 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       gHideShown: "Скрыть показанные ({n})", gKeepShown: "Оставить показанные ({n})",
       gHidePicked: "Скрыть отмеченные ({n})", gKeepPicked: "Оставить отмеченные ({n})",
       gClear: "Снять отметки",
+      gBrand: "В бренды отмеченные ({n})",
       picked: "отмечено {n}",
       confirm: "{action}: {n} значений. Продолжить?",
-      pickTitle: "Отметить; Shift+щелчок отмечает диапазон"
+      pickTitle: "Отметить; Shift+щелчок отмечает диапазон",
+      similar: "Похожие значения", similarHint: "Проверьте, относятся ли значения к одному человеку или названию",
+      pickGroup: "Отметить группу", hideGroup: "Скрыть группу"
     },
     en: {
       title: "Review findings",
@@ -185,7 +231,9 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       hint: "<kbd>j</kbd> <kbd>k</kbd> down and up, <kbd>space</kbd> hide or keep, <kbd>/</kbd> filter",
       groups: { PERSON: "People", ORG: "Organisations", LOCATION: "Places", OTHER: "Numbers and contacts" },
       kinds: { PERSON: "Person", ORG: "Organisation", LOCATION: "Place", PHONE: "Phone", EMAIL: "Email", ID: "Other number" },
-      decided: "Already decided",
+      decided: "Show processed",
+      hideProcessed: "Hide processed",
+      progress: "Reviewed {done} of {total}",
       brand: "to brand list",
       brandTitle: "Add to the project's public names: stays in the text in every file",
       addPlaceholder: "Add a missed value: text as in the file",
@@ -203,14 +251,18 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       gHideShown: "Hide shown ({n})", gKeepShown: "Keep shown ({n})",
       gHidePicked: "Hide ticked ({n})", gKeepPicked: "Keep ticked ({n})",
       gClear: "Clear ticks",
+      gBrand: "Add ticked to brands ({n})",
       picked: "{n} ticked",
       confirm: "{action}: {n} values. Continue?",
-      pickTitle: "Tick; Shift+click ticks a range"
+      pickTitle: "Tick; Shift+click ticks a range",
+      similar: "Similar values", similarHint: "Check that these values refer to the same person or name",
+      pickGroup: "Tick group", hideGroup: "Hide group"
     }
   };
   var GROUPS = ["PERSON", "ORG", "LOCATION", "OTHER"];
   var token = new URLSearchParams(location.search).get("t") || "";
   var S = STR.ru, state = null, rows = {}, cur = null;
+  var LANGUAGE_KEY = "anon-review-language";
   // Ticked rows survive re-render and filtering; lastPick anchors a Shift+click range.
   var picked = {}, lastPick = null;
 
@@ -350,6 +402,10 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
   function counters() {
     var hide = 0;
     state.items.forEach(function (i) { if (i.keep) hide++; });
+    var done = state.items.filter(function (i) { return i.processed; }).length;
+    $("progress-label").textContent = fmt(S.progress, { done: done, total: state.items.length });
+    $("progress").max = Math.max(1, state.items.length);
+    $("progress").value = done;
     var c = $("counters");
     c.textContent = "";
     [[S.hide, hide], [S.keep, state.items.length - hide], [S.total, state.items.length]].forEach(function (p, n) {
@@ -380,18 +436,64 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
 
   function render() {
     rows = {};
-    var active = state.items.filter(function (i) { return !i.decided; });
-    var decided = state.items.filter(function (i) { return i.decided; });
+    var active = state.items.filter(function (i) { return !i.processed; });
+    var decided = state.items.filter(function (i) { return i.processed; });
+    var groups = renderSimilar(active);
+    var grouped = {};
+    groups.forEach(function (ids) { ids.forEach(function (id) { grouped[id] = true; }); });
+    active = active.filter(function (i) { return !grouped[i.id]; });
     renderInto($("active"), active);
-    if (!active.length) $("active").appendChild(el("div", "empty", S.noActive));
+    if (!active.length && !groups.length) $("active").appendChild(el("div", "empty", S.noActive));
     $("decided").hidden = !decided.length;
-    var sum = $("decided-title");
-    sum.textContent = S.decided + " ";
-    sum.appendChild(el("span", "n", String(decided.length)));
+    updateProcessedSummary();
     renderInto($("decided-list"), decided);
     applyFilter();
     counters();
+    if (cur != null && state.items[cur] && state.items[cur].processed && !$("decided").open) cur = null;
     if (cur != null && rows[cur]) setCur(rows[cur], true);
+  }
+
+  function updateProcessedSummary() {
+    if (!state) return;
+    var sum = $("decided-title");
+    var n = state.items.filter(function (i) { return i.processed; }).length;
+    sum.textContent = ($("decided").open ? S.hideProcessed : S.decided) + " ";
+    sum.appendChild(el("span", "n", String(n)));
+  }
+
+  function renderSimilar(active) {
+    var box = $("similar");
+    box.textContent = "";
+    var byId = {};
+    active.forEach(function (i) { byId[i.id] = i; });
+    var groups = (state.similar || []).map(function (ids) {
+      return ids.filter(function (id) { return byId[id]; });
+    }).filter(function (ids) { return ids.length > 1; });
+    if (!groups.length) return groups;
+    var title = el("h2", null, S.similar + " ");
+    title.appendChild(el("span", "n", String(groups.length)));
+    box.appendChild(title);
+    box.appendChild(el("div", "hint", S.similarHint));
+    groups.forEach(function (ids) {
+      var card = el("section", "similar-card");
+      var tools = el("div", "similar-tools");
+      var label = el("span", "hint", ids.length + " " + S.total);
+      var pickButton = el("button", null, S.pickGroup);
+      var hideButton = el("button", "g-hide", S.hideGroup);
+      pickButton.type = hideButton.type = "button";
+      pickButton.addEventListener("click", function () {
+        ids.forEach(function (id) { picked[id] = true; rows[id]._parts.pick.checked = true; rows[id].classList.add("picked"); });
+        groupBar();
+      });
+      hideButton.addEventListener("click", function () { groupSetIds(ids, true); });
+      tools.appendChild(label); tools.appendChild(pickButton); tools.appendChild(hideButton);
+      card.appendChild(tools);
+      var wrap = el("div", "rows");
+      ids.forEach(function (id) { wrap.appendChild(buildRow(byId[id])); });
+      card.appendChild(wrap);
+      box.appendChild(card);
+    });
+    return groups;
   }
 
   // First letter is lowercase: "по", "меры". Names and company names start with a capital or a digit.
@@ -417,14 +519,13 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
   }
 
   // Rows a group action applies to: the ticked ones if any, otherwise everything the filter shows
-  // (the collapsed "already decided" list counts only while it is open).
+  // Processed rows are changed individually in their collapsed section.
   function pickedIds() {
     return Object.keys(picked).map(Number);
   }
   function shownIds() {
-    var open = $("decided").open;
     return Object.keys(rows).filter(function (id) {
-      return !rows[id].hidden && (open || !state.items[id].decided);
+      return !rows[id].hidden && !state.items[id].processed;
     }).map(Number);
   }
   function targetIds() {
@@ -434,9 +535,16 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
 
   function groupBar() {
     var p = pickedIds().length, n = p || shownIds().length;
+    var brand = pickedIds().filter(function (id) {
+      var i = state.items[id];
+      return state.brand_kinds.indexOf(i.kind) >= 0 && i.sources.indexOf("keep") < 0;
+    }).length;
     $("g-hide").textContent = fmt(p ? S.gHidePicked : S.gHideShown, { n: n });
     $("g-keep").textContent = fmt(p ? S.gKeepPicked : S.gKeepShown, { n: n });
     $("g-hide").disabled = $("g-keep").disabled = !n;
+    $("g-brand").hidden = !p;
+    $("g-brand").disabled = !brand;
+    $("g-brand").textContent = fmt(S.gBrand, { n: brand });
     $("g-clear").hidden = !p;
     $("sel").textContent = p ? fmt(S.picked, { n: p }) : "";
   }
@@ -468,21 +576,32 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
   }
 
   function groupSet(keep) {
-    var ids = targetIds().filter(function (id) { return state.items[id].keep !== keep; });
+    groupSetIds(targetIds(), keep);
+  }
+
+  function groupSetIds(targets, keep) {
+    var ids = targets.filter(function (id) { return !state.items[id].processed; });
     if (!ids.length) { clearPicks(); return; }
     var action = keep ? S.hide : S.keep;
     if (ids.length > 20 && !window.confirm(fmt(S.confirm, { action: action, n: ids.length }))) return;
-    var before = {};
-    ids.forEach(function (id) { before[id] = state.items[id].keep; state.items[id].keep = keep; paint(state.items[id]); });
-    counters();
     api("POST", "/api/keep-many", { ids: ids, keep: keep }).then(function (r) {
-      r.items.forEach(function (item) { state.items[item.id] = item; paint(item); });
-      counters();
+      r.items.forEach(function (item) { state.items[item.id] = item; });
       clearPicks();
-    }, function () {
-      ids.forEach(function (id) { state.items[id].keep = before[id]; paint(state.items[id]); });
-      counters();
+      render();
+    }, function () {});
+  }
+
+  function brandPicked() {
+    var ids = pickedIds().filter(function (id) {
+      var i = state.items[id];
+      return state.brand_kinds.indexOf(i.kind) >= 0 && i.sources.indexOf("keep") < 0;
     });
+    if (!ids.length) return;
+    api("POST", "/api/brand-many", { ids: ids }).then(function (r) {
+      r.items.forEach(function (item) { state.items[item.id] = item; });
+      clearPicks();
+      render();
+    }, function () {});
   }
 
   function visibleRows() {
@@ -510,21 +629,12 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
 
   function update(item) {
     state.items[item.id] = item;
-    paint(item);
-    counters();
+    render();
   }
 
   function setKeep(id, keep) {
-    var item = state.items[id], before = item.keep;
-    if (before === keep) return;
-    item.keep = keep;
-    paint(item);
-    counters();
-    api("POST", "/api/keep", { id: id, keep: keep }).then(function (r) { update(r.item); }, function () {
-      item.keep = before;
-      paint(item);
-      counters();
-    });
+    if (state.items[id].processed && state.items[id].keep === keep) return;
+    api("POST", "/api/keep", { id: id, keep: keep }).then(function (r) { update(r.item); }, function () {});
   }
 
   function toBrand(id) {
@@ -555,42 +665,64 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
       document.removeEventListener("keydown", onKey);
       document.body.textContent = "";
       var box = el("div", "finished");
+      var logo = el("span", "wordmark");
+      logo.setAttribute("role", "img");
+      logo.setAttribute("aria-label", "SOWITA");
+      box.appendChild(logo);
       box.appendChild(el("h1", null, S.savedTitle));
       box.appendChild(el("p", null, fmt(S.saved, { review: state.review, hide: c.hide, keep: c.keep, total: c.total })));
       document.body.appendChild(box);
     }, function () { $("done").disabled = false; });
   }
 
-  function init(data) {
-    state = data;
-    S = STR[data.lang] || STR.ru;
-    document.documentElement.lang = data.lang;
+  function setLanguage(value) {
+    if (!STR[value]) return;
+    S = STR[value];
+    $("language").value = value;
+    document.documentElement.lang = value;
     document.title = S.title + " - anon";
     $("title").textContent = S.title;
     $("filter").placeholder = S.filter;
+    $("filter").setAttribute("aria-label", S.filter);
     $("done").textContent = S.done;
     $("hint").innerHTML = S.hint;
     $("add-text").placeholder = S.addPlaceholder;
+    $("add-text").setAttribute("aria-label", S.addPlaceholder);
     $("add-btn").textContent = S.add;
     $("lower-label").textContent = S.lower;
     $("lower").parentNode.title = S.lowerTitle;
     $("by-count-label").textContent = S.byCount;
     $("g-clear").textContent = S.gClear;
+    Array.prototype.forEach.call($("add-kind").options, function (o) {
+      o.textContent = S.kinds[o.value] || o.value;
+    });
+    if (state) render();
+  }
+
+  function init(data) {
+    state = data;
     var sel = $("add-kind");
     data.add_kinds.forEach(function (k) {
-      var o = el("option", null, S.kinds[k] || k);
+      var o = el("option");
       o.value = k;
       sel.appendChild(o);
     });
-    render();
+    var saved = null;
+    try { saved = localStorage.getItem(LANGUAGE_KEY); } catch (e) {}
+    setLanguage(STR[saved] ? saved : data.lang);
   }
 
+  $("language").addEventListener("change", function () {
+    setLanguage(this.value);
+    try { localStorage.setItem(LANGUAGE_KEY, this.value); } catch (e) {}
+  });
   $("filter").addEventListener("input", applyFilter);
   $("lower").addEventListener("change", applyFilter);
   $("by-count").addEventListener("change", render);
-  $("decided").addEventListener("toggle", groupBar);
+  $("decided").addEventListener("toggle", function () { groupBar(); updateProcessedSummary(); });
   $("g-hide").addEventListener("click", function () { groupSet(true); });
   $("g-keep").addEventListener("click", function () { groupSet(false); });
+  $("g-brand").addEventListener("click", brandPicked);
   $("g-clear").addEventListener("click", clearPicks);
   $("done").addEventListener("click", finish);
   $("add").addEventListener("submit", function (e) {
@@ -599,6 +731,7 @@ details.decided > summary .n { color: var(--muted); font-weight: 400; }
     if (!text) return;
     api("POST", "/api/add", { text: text, kind: $("add-kind").value }).then(function (r) {
       state.items[r.item.id] = r.item;
+      state.similar = r.similar;
       input.value = "";
       cur = r.item.id;
       render();

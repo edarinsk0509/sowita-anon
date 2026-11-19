@@ -16,6 +16,8 @@ import json
 import secrets
 import threading
 import webbrowser
+from base64 import b64encode
+from difflib import SequenceMatcher
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
@@ -25,13 +27,15 @@ from urllib.parse import parse_qs, urlsplit
 from . import keep as keep_list
 from .i18n import lang, t
 from .model import Kind
+from .names import same_person
 from .review import REVIEW_FILE, Item, write_csv
+from .vault import fold
 
 PAGE = "webreview.html"
 # Inline styles and scripts only, requests only back to this server.
 CSP = (
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-    "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; "
+    "connect-src 'self'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; "
     "frame-ancestors 'none'"
 )
 MAX_BODY = 64 * 1024
@@ -43,7 +47,19 @@ ADD_KINDS = (Kind.PERSON, Kind.ORG, Kind.LOCATION, Kind.PHONE, Kind.EMAIL, Kind.
 
 
 def page() -> str:
-    return resources.files("anon").joinpath(PAGE).read_text(encoding="utf-8")
+    root = resources.files("anon")
+    html = root.joinpath(PAGE).read_text(encoding="utf-8")
+    for name, mime in (
+        ("sowita-logo.png", "image/png"),
+        ("inter-cyrillic.woff2", "font/woff2"),
+        ("inter-latin.woff2", "font/woff2"),
+        ("tektur-cyrillic.woff2", "font/woff2"),
+        ("tektur-latin.woff2", "font/woff2"),
+    ):
+        token = "__" + name.replace(".", "_").replace("-", "_").upper() + "__"
+        data = b64encode(root.joinpath("assets", name).read_bytes()).decode("ascii")
+        html = html.replace(token, f"data:{mime};base64,{data}")
+    return html
 
 
 class BadRequest(ValueError):
@@ -59,6 +75,7 @@ class Session:
         # Decided before the page opened (keep list, earlier reviews): shown collapsed.
         # Fixed at load, so a row does not jump between sections while being toggled.
         self.decided = [not i.keep for i in items]
+        self.processed = self.decided.copy()
         self.lock = threading.Lock()
 
     def _json(self, idx: int) -> dict:
@@ -74,6 +91,7 @@ class Session:
             "sources": sorted(item.sources),
             "context": item.context,
             "decided": self.decided[idx],
+            "processed": self.processed[idx],
         }
 
     def _index(self, data: dict) -> int:
@@ -94,6 +112,7 @@ class Session:
                 "brand_kinds": [k.value for k in BRAND_KINDS],
                 "add_kinds": [k.value for k in ADD_KINDS],
                 "items": [self._json(n) for n in range(len(self.items))],
+                "similar": similar_groups(self.items, self.processed),
             }
 
     def set_keep(self, data: dict) -> dict:
@@ -102,6 +121,7 @@ class Session:
         with self.lock:
             idx = self._index(data)
             self.items[idx].keep = data["keep"]
+            self.processed[idx] = True
             return {"item": self._json(idx)}
 
     def set_keep_many(self, data: dict) -> dict:
@@ -113,6 +133,7 @@ class Session:
             idxs = [self._index({"id": i}) for i in ids]
             for idx in idxs:
                 self.items[idx].keep = data["keep"]
+                self.processed[idx] = True
             return {"items": [self._json(idx) for idx in sorted(set(idxs))]}
 
     def to_brand(self, data: dict) -> dict:
@@ -125,7 +146,23 @@ class Session:
             added = keep_list.add_values(self.project, [item.text])
             item.keep = False
             item.sources.add("keep")
+            self.processed[idx] = True
             return {"item": self._json(idx), "added": bool(added)}
+
+    def to_brand_many(self, data: dict) -> dict:
+        ids = data.get("ids")
+        if not isinstance(ids, list) or not ids:
+            raise BadRequest("ids")
+        with self.lock:
+            idxs = sorted({self._index({"id": i}) for i in ids})
+            if any(self.items[i].kind not in BRAND_KINDS for i in idxs):
+                raise BadRequest("kind")
+            added = keep_list.add_values(self.project, [self.items[i].text for i in idxs])
+            for idx in idxs:
+                self.items[idx].keep = False
+                self.items[idx].sources.add("keep")
+                self.processed[idx] = True
+            return {"items": [self._json(idx) for idx in idxs], "added": len(added)}
 
     def add(self, data: dict) -> dict:
         """A value the detectors missed, same as `anon review --add`."""
@@ -142,7 +179,11 @@ class Session:
                 Item(kind=kind, text=text, keep=True, variants={text}, sources={"user"})
             )
             self.decided.append(False)
-            return {"item": self._json(len(self.items) - 1)}
+            self.processed.append(False)
+            return {
+                "item": self._json(len(self.items) - 1),
+                "similar": similar_groups(self.items, self.processed),
+            }
 
     def save(self) -> dict:
         with self.lock:
@@ -158,6 +199,35 @@ def counts(items: list[Item]) -> dict:
         "total": len(items),
         "added": sum(1 for i in items if "user" in i.sources),
     }
+
+
+def _similar(a: Item, b: Item) -> bool:
+    if a.kind != b.kind or a.kind not in (Kind.PERSON, Kind.ORG, Kind.LOCATION):
+        return False
+    if a.kind == Kind.PERSON and same_person(a.text, b.text):
+        return True
+    left, right = fold(a.text).split(), fold(b.text).split()
+    if len(left) != len(right) or not left or any(
+        len(x) < 4 or len(y) < 4 or x[0] != y[0] for x, y in zip(left, right)
+    ):
+        return False
+    return SequenceMatcher(None, " ".join(left), " ".join(right)).ratio() >= 0.88
+
+
+def similar_groups(items: list[Item], processed: list[bool] | None = None) -> list[list[int]]:
+    """Conservative suggestions for manual review, never automatic decisions."""
+    remaining = [
+        i for i, item in enumerate(items)
+        if item.keep and not (processed and processed[i])
+    ]
+    groups: list[list[int]] = []
+    while remaining:
+        anchor = remaining.pop(0)
+        related = [i for i in remaining if _similar(items[anchor], items[i])]
+        if related:
+            groups.append([anchor, *related])
+            remaining = [i for i in remaining if i not in related]
+    return groups
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -216,6 +286,7 @@ class _Handler(BaseHTTPRequestHandler):
             "/api/keep": self.app.session.set_keep,
             "/api/keep-many": self.app.session.set_keep_many,
             "/api/brand": self.app.session.to_brand,
+            "/api/brand-many": self.app.session.to_brand_many,
             "/api/add": self.app.session.add,
         }
         route = urlsplit(self.path).path

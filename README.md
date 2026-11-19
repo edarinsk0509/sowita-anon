@@ -96,6 +96,10 @@ anon restore answer.md        # -> answer.restored.md
 
 **Browser review.** `anon review --web` opens a page on `127.0.0.1` with a one-time token; it loads nothing from the network. Findings are grouped into people, organisations, places, and numbers and contacts. For each value you choose hide or keep, a name can go to the brand list with one click, and anything the detectors missed is added in a field at the top. Press Done and the decisions go to `review.csv`. `--no-browser` prints the URL without opening it.
 
+The page has a Russian/English language switch, with the choice saved in the browser. Similar spellings of names and organisations appear in separate groups. Review each group, then tick or hide it as a whole; you can still change each value separately.
+
+The progress bar counts reviewed values. After a hide, keep, or brand decision, a value moves into the collapsed processed section, where you can change the decision. Ticked names and organisations can be added to the brand list in one action.
+
 Two other ways to review, if you prefer them:
 
 - `anon review` walks the list in the terminal: Enter hides a value, `n` marks a false hit, then you type anything that was missed. `anon review --add "Санек" --kind PERSON` adds one value directly.

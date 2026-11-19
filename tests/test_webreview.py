@@ -11,7 +11,7 @@ import pytest
 from anon.keep import read_values
 from anon.model import Kind
 from anon.review import Item, read_csv, write_csv
-from anon.webreview import WebReview, page, serve
+from anon.webreview import WebReview, page, serve, similar_groups
 
 ITEMS = [
     Item(
@@ -115,7 +115,9 @@ def test_page_headers_and_items(app):
     assert data["lang"] == "ru"
     assert len(data["items"]) == 4
     assert by_text(data["items"], "Ромашка Плюс")["decided"] is True
+    assert by_text(data["items"], "Ромашка Плюс")["processed"] is True
     assert by_text(data["items"], "Мария Ковалева")["decided"] is False
+    assert by_text(data["items"], "Мария Ковалева")["processed"] is False
 
 
 def test_bad_requests(app):
@@ -133,6 +135,9 @@ def test_bad_requests(app):
     assert e.value.code == 400
     with pytest.raises(urllib.error.HTTPError) as e:
         call(app, "/api/add", {"text": "  ", "kind": "PERSON"})
+    assert e.value.code == 400
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(app, "/api/brand-many", {"ids": [0, 2]})
     assert e.value.code == 400
 
 
@@ -187,6 +192,63 @@ def test_english_lang(tmp_path, monkeypatch):
         assert api(web, "/api/items")["lang"] == "en"
     finally:
         web.close()
+
+
+def test_similar_groups_are_suggestions_for_manual_review():
+    items = [
+        Item(kind=Kind.PERSON, text="John Carter"),
+        Item(kind=Kind.PERSON, text="John Carters"),
+        Item(kind=Kind.PERSON, text="Jane Carter"),
+        Item(kind=Kind.ORG, text="John Carter"),
+        Item(kind=Kind.PERSON, text="John Carterr", keep=False),
+    ]
+    assert similar_groups(items) == [[0, 1]]
+
+
+def test_similar_russian_name_forms_and_bulk_decision(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANON_LANG", "ru")
+    web = WebReview(tmp_path, [
+        Item(kind=Kind.PERSON, text="Мария Ковалева"),
+        Item(kind=Kind.PERSON, text="Марией Ковалевой"),
+        Item(kind=Kind.PERSON, text="Анна Ковалева"),
+    ])
+    web.start()
+    try:
+        assert api(web, "/api/items")["similar"] == [[0, 1]]
+        result = api(web, "/api/keep-many", {"ids": [0, 1], "keep": False})
+        assert [item["keep"] for item in result["items"]] == [False, False]
+        assert all(item["processed"] for item in result["items"])
+        assert [item["keep"] for item in api(web, "/api/items")["items"]] == [False, False, True]
+        assert api(web, "/api/items")["similar"] == []
+    finally:
+        web.close()
+
+
+def test_actions_mark_processed_and_bulk_brand(app, tmp_path):
+    data = api(app, "/api/items")
+    person = by_text(data["items"], "Мария Ковалева")["id"]
+    org = by_text(data["items"], "ООО Северный ветер")["id"]
+    assert api(app, "/api/keep", {"id": person, "keep": True})["item"]["processed"] is True
+    result = api(app, "/api/brand-many", {"ids": [person, org]})
+    assert result["added"] == 2
+    assert all(item["processed"] and not item["keep"] for item in result["items"])
+    assert read_values(tmp_path) == ["Мария Ковалева", "ООО Северный ветер"]
+    again = api(app, "/api/items")["items"]
+    assert by_text(again, "Мария Ковалева")["processed"] is True
+    assert by_text(again, "ООО Северный ветер")["processed"] is True
+
+
+def test_page_has_language_and_similar_group_controls(app):
+    html = page()
+    assert 'id="language"' in html
+    assert 'id="similar"' in html
+    assert 'id="progress"' in html
+    assert 'id="g-brand"' in html
+    assert 'id="filter"' in html
+    assert 'function groupSetIds(' in html
+    assert "__SOWITA_LOGO_PNG__" not in html
+    data = api(app, "/api/items")
+    assert data["similar"] == []
 
 
 def test_serve_prints_only_url(tmp_path, monkeypatch):
