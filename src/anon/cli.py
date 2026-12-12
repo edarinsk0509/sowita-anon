@@ -279,42 +279,18 @@ def cmd_keep(args: argparse.Namespace) -> None:
 
 
 def cmd_install_skill(args: argparse.Namespace) -> None:
-    """Copy the Claude Code skill and its guard hook out of the package; print the hook snippet.
-
-    The hook runs on the Python of this tool (sys.executable): a clean Mac has no
-    working python3 until the developer tools are installed.
-    """
-    import json
+    """Install the manual skill without adding or recommending automatic hooks."""
     import os
     import shutil
     from importlib import resources
 
     base = Path(os.environ.get("CLAUDE_SKILLS_DIR") or Path.home() / ".claude" / "skills")
     dest = base / "anonymize"
-    (dest / "hooks").mkdir(parents=True, exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
     src = resources.files("anon") / "claude"
     with resources.as_file(src / "SKILL.md") as f:
         shutil.copyfile(f, dest / "SKILL.md")
-    guard = dest / "hooks" / "guard.py"
-    with resources.as_file(src / "guard.py") as f:
-        shutil.copyfile(f, guard)
-    guard.chmod(0o755)
-    command = f'"{sys.executable}" "{guard}"'
-    snippet = {
-        "hooks": {
-            "PreToolUse": [
-                {
-                    "matcher": "Read|Grep|Glob|Edit|MultiEdit|Write|NotebookEdit|Bash",
-                    "hooks": [{"type": "command", "command": command}],
-                }
-            ]
-        }
-    }
     print(t("skill_installed", dest=dest))
-    print()
-    print(t("skill_snippet"))
-    print()
-    print(json.dumps(snippet, ensure_ascii=False, indent=2))
 
 
 def cmd_list(args: argparse.Namespace) -> None:
@@ -620,7 +596,7 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser(
         "install-skill",
-        help="install the Claude Code skill and guard hook to ~/.claude/skills/anonymize",
+        help="install the manual anonymization skill to ~/.claude/skills/anonymize (no hooks)",
     )
     p.set_defaults(func=cmd_install_skill)
 

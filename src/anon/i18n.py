@@ -57,12 +57,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "{n} of them match the public names list (anon keep, cities, countries) and stay in the text; keep = no in review.csv.",
     },
     "skill_installed": {
-        "ru": "Скилл и хук установлены: {dest}",
-        "en": "Skill and hook installed: {dest}",
-    },
-    "skill_snippet": {
-        "ru": "Чтобы закрыть агенту исходные данные проекта, добавьте это в <проект>/.claude/settings.json (если там уже есть \"hooks\", объедините):",
-        "en": "To keep the agent away from a project's original data, add this to <project>/.claude/settings.json (merge with existing \"hooks\" if there are any):",
+        "ru": "Ручной навык установлен: {dest}. Автоматические хуки не подключались.",
+        "en": "Manual skill installed: {dest}. No automatic hooks were configured.",
     },
     "keep_added": {
         "ru": "Добавлено в список: {n}.",

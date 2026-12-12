@@ -6,6 +6,8 @@ SOWITA Anon is maintained by SOWITA for local anonymization of interviews and ta
 
 `anon` hides personal data in interview transcripts and tables before you send them to a cloud LLM, then puts the real values back into the model's answer. Everything that touches the original data runs on your machine, without network access.
 
+Anonymization is manual: run it only when requested, for explicitly selected files. An agent must not start it automatically because it is analyzing an interview, document or table.
+
 ```
 your computer                                                           cloud
 
@@ -92,7 +94,7 @@ anon restore answer.md        # -> answer.restored.md
 
 **Keep list.** `anon keep` lists the brands, products and services the research is about. They are matched in every grammatical form and in common speech-to-text distortions ("Фитбокс" for "FitBox", "Корзинко" for "Корзинка"), shown as already decided in the review and left in the text. Russian cities over a million people and countries are always kept; smaller towns, districts, streets and employers are not. `anon keep` without arguments prints the list.
 
-**Automatic review.** `anon review --auto` runs without a browser and never prints detected values. It hides unresolved findings, preserves decisions from the trusted allowlist, and skips obvious ordinary words. `anon apply` replaces the values and blocks output if its leak check finds known values. Use this mode for unattended local agents that must not see `review.csv`.
+**Automatic review within a manual run.** `anon review --auto` runs without a browser and never prints detected values. It hides unresolved findings, preserves decisions from the trusted allowlist, and skips obvious ordinary words. `anon apply` replaces the values and blocks output if its leak check finds known values. An agent may use automatic review only when the user explicitly authorizes that review mode for the selected files; it must not start anonymization on its own.
 
 **Browser review.** `anon review --web` opens a page on `127.0.0.1` with a one-time token; it loads nothing from the network. Findings are grouped into people, organisations, places, and numbers and contacts. For each value you choose hide or keep, a name can go to the brand list with one click, and anything the detectors missed is added in a field at the top. Press Done and the decisions go to `review.csv`. `--no-browser` prints the URL without opening it.
 
@@ -192,45 +194,31 @@ cat answer.restored.md
 
 After the password, `answer.restored.md` has the real names. `restore` lists `PERSON_2` separately: the model dropped the brackets, and that place needs a look.
 
-**10. Optional: the skill and the hook.**
+**10. Optional: the manual skill.**
 
 ```sh
 anon install-skill
 ```
 
-Paste the printed snippet into `~/anon-practice/.claude/settings.json` and start Claude Code in that folder. Ask it to read `03_pulsplan_en.md`: the hook blocks it. Ask it to analyze the interviews: the agent follows the skill and hands the review to you.
+Start Claude Code in that folder and explicitly ask it to anonymize `03_pulsplan_en.md` and `01_pulsplan_oleg.md`. The agent follows the manual skill and hands the review to you. Installing the skill does not enable automatic anonymization or hooks.
 
 Clean up: `uv tool uninstall sowita-anon` and the `~/anon-practice` folder.
 
 ## With Claude Code or Codex
 
-An agent sees everything it reads and everything a command prints, and all of it goes to the cloud model. If the agent opens the source interview "to check one line", the names have left your machine before `anon` replaced anything. So the agent works only with `*.anon.*` files, and the review is done by a person, outside the agent.
+During an explicitly requested anonymization workflow, an agent sees everything it reads and everything a command prints, and all of it goes to the cloud model. If it opens the source interview "to check one line", the names have left your machine before `anon` replaced anything. During this workflow the agent works only with `*.anon.*` files, and the review is done by a person, outside the agent. Other analysis tasks do not trigger this workflow.
 
 **Quiet mode.** When `anon` runs under Claude Code or Codex, or its output does not go to a terminal, no command prints a value from the data. Scan reports files by number ("file 2 of 5"), since a file name can carry a respondent's name. `anon list` prints counts per kind. A blocked `apply` prints line numbers and kinds without the values. `restore` gives the number of places to check by hand and their lines. `anon review` in the terminal refuses to run and tells the person to review in their own window. A person who pipes the output on purpose can set `ANON_SHOW_VALUES=1` to see values again.
 
-**Skill and hook for Claude Code.** `anon` ships a skill (`src/anon/claude/SKILL.md`) that walks the agent through keep, scan, a review by the person, apply, the work itself and restore, and a guard hook (`src/anon/claude/guard.py`). To install both:
+**Manual skill for Claude Code.** `anon` ships a skill (`src/anon/claude/SKILL.md`) that walks the agent through keep, scan, a review by the person, apply, the work itself and restore. It runs only after a direct request to anonymize specified files. To install it:
 
 ```sh
 anon install-skill
 ```
 
-The command copies the skill and the hook to `~/.claude/skills/anonymize` and prints a snippet for `<project>/.claude/settings.json`. The hook runs on the Python that came with `anon`, so it works on a machine without a system Python. The command edits no settings; add the snippet to each project that holds data.
+The command copies only `SKILL.md` to `~/.claude/skills/anonymize`. It does not install a guard hook, print hook settings or change project settings. Existing hook files and settings from older installations are left unchanged. Local review, quiet output, encrypted storage, leak checks and restoration remain available during a manual run.
 
-The hook blocks Read, Grep, Glob, Edit, Write and shell readers (`cat`, `head`, `grep`, `rg`, `sed`, `awk`, `python`, `cp`, `open` and similar) when they touch:
-
-- the files listed in the last scan of the project;
-- an original whose anonymized twin lies next to it (`interview.md` when `interview.anon.md` exists);
-- `review.csv`, anything under `.anon/`, any `*.restored.*` file, and folders holding them.
-
-It also blocks any command that sets `ANON_SHOW_VALUES`. The block message never quotes a path, because file names can carry names.
-
-Known limits:
-
-- The hook reads the scan state from the agent's working folder. Files of a project passed with `--project` elsewhere are protected only after `anon apply`, through the twin rule.
-- The local review page is not intercepted by the hook. If the agent fetched its URL, it would see the values; only the skill forbids that.
-- The hook is a seatbelt against honest mistakes. It covers the tools listed above and is no sandbox against an agent determined to get around it.
-
-**Codex.** Quiet mode works in Codex the same way. The hook is Claude Code only. `SKILL.md` follows the common skill format; to use it in Codex, run `CLAUDE_SKILLS_DIR=<folder your Codex reads skills from> anon install-skill`.
+**Codex.** Quiet mode works in Codex the same way. `SKILL.md` follows the common skill format; to use it in Codex, run `CLAUDE_SKILLS_DIR=<folder your Codex reads skills from> anon install-skill`.
 
 ## How it finds personal data
 

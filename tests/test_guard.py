@@ -184,16 +184,17 @@ def test_cwd_falls_back_to_process(project):
     assert result.returncode == 2
 
 
-def test_install_skill_copies_files_and_uses_this_python(tmp_path, monkeypatch, capsys):
+def test_install_skill_copies_only_manual_skill(tmp_path, monkeypatch, capsys):
     from anon import cli
 
     monkeypatch.setenv("CLAUDE_SKILLS_DIR", str(tmp_path))
     monkeypatch.setattr(sys, "argv", ["anon", "install-skill"])
     cli.main()
     dest = tmp_path / "anonymize"
-    assert (dest / "SKILL.md").read_text(encoding="utf-8").startswith("---")
-    assert (dest / "hooks" / "guard.py").exists()
+    skill = (dest / "SKILL.md").read_text(encoding="utf-8")
+    assert skill.startswith("---")
+    assert "only" in skill and "explicitly" in skill
+    assert sorted(p.name for p in dest.rglob("*") if p.is_file()) == ["SKILL.md"]
     out = capsys.readouterr().out
-    snippet = json.loads(out[out.index("{") :])
-    command = snippet["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
-    assert command == f'"{sys.executable}" "{dest / "hooks" / "guard.py"}"'
+    assert "PreToolUse" not in out
+    assert "guard.py" not in out and "hooks.json" not in out

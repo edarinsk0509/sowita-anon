@@ -1,9 +1,11 @@
 ---
 name: anonymize
-description: Anonymize interview transcripts and tables with the local `anon` tool before the agent works with them, so personal data never enters the model's context; restore real values in the final answer. Use when the user wants to analyze interviews, transcripts, survey answers or staff tables that contain names, phones, emails or company names, or says "anonymize", "hide personal data", "PII", "before sending to the model", "обезличь", "анонимизируй", "скрой персональные данные", "убери ФИО и телефоны", "интервью с респондентами", "/anonymize".
+description: Manually anonymize explicitly selected files with the local `anon` tool only when the user directly requests anonymization, for example "anonymize these files", "обезличь эти файлы" or "/anonymize". An analysis, interview, transcript or table task alone does not authorize running this skill.
 ---
 
-# Anonymize before analysis
+# Manual anonymization
+
+Run this skill only after the user explicitly requests anonymization and identifies the files. If the request does not identify them, ask for paths before running any anonymization command. Do not select additional files or scan a folder recursively. Do not start anonymization merely because a task involves interviews, transcripts, documents or personal data. Do not install, enable or recommend automatic guard hooks as part of this skill.
 
 `anon` replaces personal data with labels (`[ИМЯ_1]`, `[PERSON_1]`) on the person's machine and keeps the real values in an encrypted vault (`.anon/`). You work only with the `*.anon.*` files it writes. Everything a command prints, and every file you read, goes into the cloud model's context, so the original data must never pass through you.
 
@@ -19,11 +21,11 @@ Invoke it as `anon` if it is on PATH, otherwise `uv run --project <path to inter
 4. If `anon apply` stops with leaks, do not look at them and do not try to fix the vault yourself. Hand the review back to the person (step 4).
 5. Never run `anon review` without `--web`, never set `ANON_SHOW_VALUES`, never open or fetch the local review page.
 6. Do not run the review through `!` either: in Claude Code the output of `! command` also reaches the model.
-7. If something blocks a call (the anon guard hook), accept it. Do not look for a way around it.
+7. Respect any active access controls and leak-check stops. Do not bypass them.
 
 ## Steps
 
-1. **Ask the person** which files to anonymize (paths only) and which public brands, products or services the study is about. Those stay in the text. Do not open the files to find out.
+1. **Confirm scope from the request.** Use only the files the person explicitly identified for anonymization. Ask for missing paths and public brands, products or services that should stay in the text. Do not ask again for paths already provided and do not open the files to find out.
 
 2. **Keep list.** Once per project:
    ```sh
@@ -55,6 +57,6 @@ Invoke it as `anon` if it is on PATH, otherwise `uv run --project <path to inter
    ```
    It writes `answer.restored.md` with real values. Do not open it. If it reports places to check by hand, pass the count and line numbers to the person; they check the file themselves.
 
-## Guard hook
+## Installation
 
-`anon` ships a PreToolUse hook (`guard.py`) that blocks reads of originals, `review.csv`, `.anon/` and `*.restored.*`. If the person has not installed it, suggest `anon install-skill`, which installs this skill with the hook and prints the settings snippet for the project.
+`anon install-skill` installs this manual skill only. It does not install or configure automatic hooks. The restrictions above apply during the explicitly requested anonymization workflow, including local review, leak checking and restoration.
